@@ -189,7 +189,7 @@ export function TrackRow({
       {/* Plays column */}
       {(variant === 'playlist' || variant === 'popular') && (
         <div className="col-plays truncate text-right text-sm text-[#b3b3b3] tabular-nums group-hover:text-white">
-          {formatPlays(track.play_count)}
+          {track.play_count > 0 ? formatPlays(track.play_count) : '—'}
         </div>
       )}
 

@@ -56,15 +56,27 @@ export function isJamendoConfigured(): boolean {
   return Boolean(JAMENDO_CLIENT_ID);
 }
 
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
 export function mapJamendoTrack(item: JamendoTrack): Track {
   const cover = item.album_image || item.image || '';
   const genre = item.musicinfo?.tags?.genres?.[0] || 'Music';
   const duration = Math.max(0, Math.round(Number(item.duration) || 0));
+  const title = decodeEntities(item.name || 'Untitled Track');
+  const artistName = decodeEntities(item.artist_name || 'Jamendo Artist');
+  const albumName = decodeEntities(item.album_name || 'Jamendo Single');
 
   return {
     id: `jamendo:${item.id}`,
     slug: item.id,
-    title: item.name || 'Untitled Track',
+    title,
     album_id: `jamendo-album:${item.album_id || item.id}`,
     artist_id: `jamendo-artist:${item.artist_id || item.id}`,
     genre_id: null,
@@ -82,7 +94,7 @@ export function mapJamendoTrack(item: JamendoTrack): Track {
     artist: {
       id: `jamendo-artist:${item.artist_id || item.id}`,
       slug: `jamendo-${item.artist_id || item.id}`,
-      name: item.artist_name || 'Jamendo Artist',
+      name: artistName,
       bio: 'Streaming legally via the Jamendo Creative Commons catalogue.',
       image_url: cover,
       banner_url: cover,
@@ -94,7 +106,7 @@ export function mapJamendoTrack(item: JamendoTrack): Track {
     album: {
       id: `jamendo-album:${item.album_id || item.id}`,
       slug: `jamendo-${item.album_id || item.id}`,
-      title: item.album_name || 'Jamendo Single',
+      title: albumName,
       artist_id: `jamendo-artist:${item.artist_id || item.id}`,
       album_type: 'album',
       cover_url: cover,
