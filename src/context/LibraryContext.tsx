@@ -167,7 +167,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   }, [refreshUserLibrary]);
 
   const toggleLikeTrack = useCallback(async (track: Track) => {
-    if (track.source === 'bhariya' || track.source === 'audius') {
+    if (track.source === 'bhariya' || track.source === 'audius' || track.source === 'jamendo') {
       showToast('Live external streams cannot be saved to Liked Songs yet.', 'info');
       return;
     }

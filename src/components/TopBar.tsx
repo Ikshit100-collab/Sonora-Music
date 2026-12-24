@@ -16,6 +16,7 @@ import { BrandLogo } from './BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { useLibrary } from '../context/LibraryContext';
 import { usePlayer } from '../context/PlayerContext';
+import { isJamendoConfigured, searchJamendoTracks } from '../lib/jamendoApi';
 import { searchAudiusTracks } from '../lib/audiusApi';
 import type { Track } from '../types/music';
 
@@ -33,7 +34,7 @@ export function TopBar() {
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  // Debounced live suggestions from Audius API
+  // Debounced live suggestions from Jamendo (with Audius fallback)
   useEffect(() => {
     const trimmed = query.trim();
     if (!focused || trimmed.length < 2) {
@@ -42,7 +43,10 @@ export function TopBar() {
     }
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      searchAudiusTracks(trimmed, 3)
+      const loader = isJamendoConfigured()
+        ? searchJamendoTracks(trimmed, 4).catch(() => searchAudiusTracks(trimmed, 3))
+        : searchAudiusTracks(trimmed, 3);
+      loader
         .then((res) => { if (!cancelled) setLiveSuggestions(res); })
         .catch(() => { if (!cancelled) setLiveSuggestions([]); });
     }, 300);

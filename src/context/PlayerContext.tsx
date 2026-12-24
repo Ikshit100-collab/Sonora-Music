@@ -177,7 +177,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     try {
       await audio.play();
       // Only log Supabase catalog tracks to `recently_played` (external streams aren't catalog UUIDs)
-      if (track.source !== 'bhariya' && track.source !== 'audius') {
+      if (track.source !== 'bhariya' && track.source !== 'audius' && track.source !== 'jamendo') {
         recordPlay(track, ctx ?? stateRef.current.context);
       }
     } catch {

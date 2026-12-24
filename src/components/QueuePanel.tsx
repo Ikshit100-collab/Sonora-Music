@@ -121,7 +121,26 @@ export function QueuePanel() {
 
               <div className="rounded-lg bg-[#1f1f1f] p-3.5 text-xs text-[#b3b3b3]">
                 <div className="mb-1.5 font-bold uppercase tracking-wider">Audio Source</div>
-                {currentTrack.source === 'audius' ? (
+                {currentTrack.source === 'jamendo' ? (
+                  <>
+                    <div className="flex justify-between"><span>Provider</span><span className="font-mono text-[var(--accent)]">Jamendo Live MP3</span></div>
+                    <div className="mt-1 flex justify-between"><span>Album</span><span className="truncate pl-3 font-mono text-white">{currentTrack.album?.title}</span></div>
+                    <div className="mt-1 flex justify-between"><span>Duration</span><span className="font-mono text-white">{formatDuration(currentTrack.duration_seconds)}</span></div>
+                    <div className="mt-1 flex justify-between"><span>Genre</span><span className="font-mono text-white">{currentTrack.musical_key}</span></div>
+                    {currentTrack.permalink && (
+                      <div className="mt-2.5">
+                        <a
+                          href={currentTrack.permalink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/20"
+                        >
+                          Open on Jamendo
+                        </a>
+                      </div>
+                    )}
+                  </>
+                ) : currentTrack.source === 'audius' ? (
                   <>
                     <div className="flex justify-between"><span>Provider</span><span className="font-mono text-[var(--accent)]">Audius Live MP3</span></div>
                     <div className="mt-1 flex justify-between"><span>Duration</span><span className="font-mono text-white">{formatDuration(currentTrack.duration_seconds)}</span></div>

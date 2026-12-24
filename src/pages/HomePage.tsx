@@ -8,6 +8,7 @@ import { ShelfCarousel } from '../components/ShelfCarousel';
 import { MediaCard } from '../components/MediaCard';
 import { getArtistLine } from '../lib/format';
 import { supabase } from '../lib/supabase';
+import { getJamendoTrending, isJamendoConfigured } from '../lib/jamendoApi';
 import { getAudiusTrending } from '../lib/audiusApi';
 import type { Track } from '../types/music';
 
@@ -19,7 +20,10 @@ export function HomePage() {
 
   useEffect(() => {
     let active = true;
-    getAudiusTrending(10)
+    const loader = isJamendoConfigured()
+      ? getJamendoTrending(12).catch(() => getAudiusTrending(10))
+      : getAudiusTrending(10);
+    loader
       .then((list) => { if (active) setLiveTrending(list); })
       .catch(() => { /* silently fall back to catalog shelves if offline */ });
     return () => { active = false; };

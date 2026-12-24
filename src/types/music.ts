@@ -56,7 +56,7 @@ export interface Track {
   bpm: number;
   musical_key: string;
   synth_preset: string;
-  source?: 'catalog' | 'bhariya' | 'audius';
+  source?: 'catalog' | 'bhariya' | 'audius' | 'jamendo';
   youtube_id?: string;
   spotify_id?: string;
   permalink?: string;

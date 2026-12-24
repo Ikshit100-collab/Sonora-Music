@@ -168,7 +168,7 @@ export function TrackRow({
                   E
                 </span>
               )}
-              {track.source === 'audius' || track.source === 'bhariya' ? (
+              {track.source === 'audius' || track.source === 'bhariya' || track.source === 'jamendo' ? (
                 <span className="truncate">{getArtistLine(track.artist?.name, track.featuring)}</span>
               ) : track.artist ? (
                 <Link
@@ -300,7 +300,7 @@ export function TrackRow({
               )}
             </div>
 
-            {track.source !== 'audius' && track.source !== 'bhariya' && track.artist && (
+            {track.source !== 'audius' && track.source !== 'bhariya' && track.source !== 'jamendo' && track.artist && (
               <Link
                 role="menuitem"
                 to={`/artist/${track.artist.slug}`}
@@ -312,7 +312,7 @@ export function TrackRow({
               </Link>
             )}
 
-            {track.source !== 'audius' && track.source !== 'bhariya' && track.album && (
+            {track.source !== 'audius' && track.source !== 'bhariya' && track.source !== 'jamendo' && track.album && (
               <Link
                 role="menuitem"
                 to={`/album/${track.album.slug}`}

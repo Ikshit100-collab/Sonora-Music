@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Loader2, LogOut, Volume2, Palette, User as UserIcon, Radio, RefreshCw } from 'lucide-react';
 import { checkBhariyaHealth, type BhariyaHealthResult } from '../lib/bhariyaApi';
+import { checkJamendoHealth, type JamendoHealthResult } from '../lib/jamendoApi';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import type { AccentTheme, AudioQuality } from '../types/music';
@@ -27,6 +28,17 @@ export function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [bhariyaHealth, setBhariyaHealth] = useState<BhariyaHealthResult | null>(null);
   const [checkingBhariya, setCheckingBhariya] = useState(false);
+  const [jamendoHealth, setJamendoHealth] = useState<JamendoHealthResult | null>(null);
+  const [checkingJamendo, setCheckingJamendo] = useState(false);
+
+  const runJamendoCheck = async () => {
+    setCheckingJamendo(true);
+    try {
+      setJamendoHealth(await checkJamendoHealth());
+    } finally {
+      setCheckingJamendo(false);
+    }
+  };
 
   const runHealthCheck = async () => {
     setCheckingBhariya(true);
@@ -38,6 +50,7 @@ export function SettingsPage() {
   };
 
   useEffect(() => {
+    runJamendoCheck();
     runHealthCheck();
   }, []);
 
@@ -290,6 +303,41 @@ export function SettingsPage() {
               </button>
             </div>
           </div>
+        </section>
+
+        {/* Primary Live Provider: Jamendo API */}
+        <section className="rounded-xl bg-[#181818] p-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-white">
+              <Radio className="h-5 w-5 text-[var(--accent)]" />
+              <h2 className="font-display text-lg font-bold">Primary Music Provider (Jamendo API)</h2>
+            </div>
+            <button
+              type="button"
+              onClick={runJamendoCheck}
+              disabled={checkingJamendo}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-bold text-white transition hover:border-white disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${checkingJamendo ? 'animate-spin' : ''}`} />
+              {checkingJamendo ? 'Testing…' : 'Test connection'}
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-bold ${
+                jamendoHealth?.online
+                  ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
+                  : 'bg-[#ffa42b]/15 text-[#ffa42b]'
+              }`}
+            >
+              <span className={`h-2 w-2 rounded-full ${jamendoHealth?.online ? 'bg-[var(--accent)]' : 'bg-[#ffa42b]'}`} />
+              {checkingJamendo ? 'Checking…' : jamendoHealth?.online ? 'Connected' : jamendoHealth?.configured ? 'Unreachable' : 'Not configured'}
+            </span>
+            <span className="font-mono text-[#9e9e9e]">api.jamendo.com/v3.0</span>
+          </div>
+          <p className="mt-2.5 text-xs leading-relaxed text-[#b3b3b3]">
+            {jamendoHealth?.detail || 'Checking Jamendo API…'} Public Client ID only (no Client Secret exposed).
+          </p>
         </section>
 
         {/* Music Provider: BhariyaMusic API */}

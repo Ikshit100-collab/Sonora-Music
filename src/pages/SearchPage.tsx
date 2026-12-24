@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { MediaCard } from '../components/MediaCard';
 import { TrackRow } from '../components/TrackRow';
 import { supabase } from '../lib/supabase';
+import { isJamendoConfigured, searchJamendoTracks } from '../lib/jamendoApi';
 import { searchAudiusTracks } from '../lib/audiusApi';
 import { BhariyaApiError, searchAndPrepareTrack } from '../lib/bhariyaApi';
 import { formatDuration } from '../lib/format';
@@ -25,6 +26,7 @@ export function SearchPage() {
   const [liveTracks, setLiveTracks] = useState<Track[]>([]);
   const [liveLoading, setLiveLoading] = useState(false);
   const [liveError, setLiveError] = useState<string | null>(null);
+  const [liveProvider, setLiveProvider] = useState<'Jamendo' | 'Audius'>('Jamendo');
 
   // Optional BhariyaMusic backend (shown cleanly only when online or user explicitly retries)
   const [bhariyaTrack, setBhariyaTrack] = useState<Track | null>(null);
@@ -41,10 +43,24 @@ export function SearchPage() {
     setLiveLoading(true);
     setLiveError(null);
     try {
-      const results = await searchAudiusTracks(qStr, 16);
-      setLiveTracks(results);
+      if (isJamendoConfigured()) {
+        const results = await searchJamendoTracks(qStr, 16);
+        setLiveProvider('Jamendo');
+        setLiveTracks(results);
+      } else {
+        const results = await searchAudiusTracks(qStr, 16);
+        setLiveProvider('Audius');
+        setLiveTracks(results);
+      }
     } catch (err) {
-      setLiveError(err instanceof Error ? err.message : 'Unable to search live music.');
+      // Automatic fallback to Audius if Jamendo fails transiently
+      try {
+        const fallback = await searchAudiusTracks(qStr, 16);
+        setLiveProvider('Audius');
+        setLiveTracks(fallback);
+      } catch {
+        setLiveError(err instanceof Error ? err.message : 'Unable to search live music.');
+      }
     } finally {
       setLiveLoading(false);
     }
@@ -303,7 +319,7 @@ export function SearchPage() {
                         onClick={(e) => e.stopPropagation()}
                         className="mt-3 inline-flex items-center gap-1 text-xs text-[#9e9e9e] hover:text-white"
                       >
-                        Audius <ExternalLink className="h-3 w-3" />
+                        {liveProvider} <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                     <button
@@ -356,7 +372,7 @@ export function SearchPage() {
                 <h2 className="font-display text-2xl font-bold text-white">
                   {activeTab === 'live' ? `Live streaming results (${liveTracks.length})` : 'More live songs'}
                 </h2>
-                <span className="text-xs text-[#9e9e9e]">Powered by Audius Open API</span>
+                <span className="text-xs text-[#9e9e9e]">Powered by {liveProvider} API</span>
               </div>
               <div className="space-y-0.5">
                 {(activeTab === 'live' ? liveTracks : liveTracks.slice(5)).map((t, i) => (

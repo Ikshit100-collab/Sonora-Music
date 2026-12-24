@@ -45,7 +45,7 @@ export function PlayerBar() {
   } = usePlayer();
   const { likedSongIds, toggleLikeTrack } = useLibrary();
 
-  const isExternal = currentTrack?.source === 'bhariya' || currentTrack?.source === 'audius';
+  const isExternal = currentTrack?.source === 'bhariya' || currentTrack?.source === 'audius' || currentTrack?.source === 'jamendo';
   const isLiked = currentTrack && !isExternal ? likedSongIds.has(currentTrack.id) : false;
   const effectiveDuration = duration || currentTrack?.duration_seconds || 0;
   const progressPct = effectiveDuration > 0 ? Math.min(100, (currentTime / effectiveDuration) * 100) : 0;
