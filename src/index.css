@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #000000;
+  --bg-base: #121212;
+  --bg-elevated: #1f1f1f;
+  --bg-elevated-press: #191919;
+  --bg-elevated-hover: #2a2a2a;
+  --bg-tinted: rgba(255, 255, 255, 0.1);
+  --bg-tinted-hover: rgba(255, 255, 255, 0.16);
+  --bg-tinted-press: rgba(255, 255, 255, 0.22);
+
+  --text-base: #ffffff;
+  --text-subdued: #b3b3b3;
+  --text-muted: #7c7c7c;
+  --border-subdued: #292929;
+
+  --accent: #1ed760;
+  --accent-hover: #3be477;
+  --accent-contrast: #000000;
+
+  --negative: #f3727f;
+  --warning: #ffa42b;
+  --announcement: #539df5;
+
+  --ease-productive: cubic-bezier(0.3, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.8, 0, 1, 1);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* User-selectable accent themes from Settings */
+[data-accent='emerald'] { --accent: #1ed760; --accent-hover: #3be477; --accent-contrast: #000000; }
+[data-accent='cyan']    { --accent: #22d3ee; --accent-hover: #67e8f9; --accent-contrast: #000000; }
+[data-accent='amber']   { --accent: #f59e0b; --accent-hover: #fbbf24; --accent-contrast: #000000; }
+[data-accent='violet']  { --accent: #a855f7; --accent-hover: #c084fc; --accent-contrast: #000000; }
+[data-accent='rose']    { --accent: #fb7185; --accent-hover: #fda4af; --accent-contrast: #000000; }
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-subdued);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sleek dark custom scrollbars */
+.sonora-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+.sonora-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.sonora-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sonora-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+}
+.sonora-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.38);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.shelf-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.shelf-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Card hover floating play button animation (matches report) */
+.play-fab {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 220ms var(--ease-enter), transform 220ms var(--ease-enter), background-color 150ms ease, scale 150ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.media-card:hover .play-fab,
+.media-card:focus-within .play-fab,
+.play-fab.is-playing {
+  opacity: 1;
+  transform: translateY(0);
+}
+.play-fab:hover {
+  scale: 1.05;
+  background-color: var(--accent-hover);
+}
+.play-fab:active {
+  scale: 0.98;
+}
+
+/* Custom range slider for seek bar & volume */
+input[type='range'].sonora-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.22);
+  outline: none;
+  cursor: pointer;
+}
+input[type='range'].sonora-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 140ms ease, transform 140ms ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.slider-wrap:hover input[type='range'].sonora-slider::-webkit-slider-thumb,
+input[type='range'].sonora-slider:focus-visible::-webkit-slider-thumb,
+input[type='range'].sonora-slider:active::-webkit-slider-thumb {
+  opacity: 1;
+  transform: scale(1);
+}
+input[type='range'].sonora-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.slider-wrap:hover input[type='range'].sonora-slider::-moz-range-thumb {
+  opacity: 1;
+}
+
+/* Equalizer animation for currently playing row */
+@keyframes eq-bounce {
+  0%, 100% { height: 28%; }
+  50% { height: 100%; }
+}
+.eq-bar {
+  width: 3px;
+  border-radius: 2px;
+  background-color: var(--accent);
+  animation: eq-bounce 0.85s ease-in-out infinite;
+}
+.eq-bar:nth-child(2) { animation-delay: 0.2s; }
+.eq-bar:nth-child(3) { animation-delay: 0.4s; }
+
+/* Fade & pop modal animations */
+@keyframes sonora-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sonora-pop-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sonora-slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.animate-fade-in { animation: sonora-fade-in 180ms var(--ease-enter) both; }
+.animate-pop-in { animation: sonora-pop-in 220ms var(--ease-enter) both; }
+.animate-slide-up { animation: sonora-slide-up 260ms var(--ease-enter) both; }
+
+/* Tracklist CSS Grid templates mirroring report */
+.track-grid-playlist {
+  display: grid;
+  grid-template-columns: 28px minmax(200px, 4fr) minmax(90px, 1.5fr) minmax(120px, 2fr) 110px;
+  gap: 16px;
+  align-items: center;
+}
+.track-grid-album {
+  display: grid;
+  grid-template-columns: 28px minmax(200px, 4fr) 110px;
+  gap: 16px;
+  align-items: center;
+}
+.track-grid-popular {
+  display: grid;
+  grid-template-columns: 28px minmax(180px, 4fr) minmax(90px, 1.5fr) 110px;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .track-grid-playlist {
+    grid-template-columns: 24px minmax(140px, 1fr) 88px;
+  }
+  .track-grid-playlist .col-plays,
+  .track-grid-playlist .col-album {
+    display: none;
+  }
+  .track-grid-popular {
+    grid-template-columns: 24px minmax(140px, 1fr) 88px;
+  }
+  .track-grid-popular .col-plays {
+    display: none;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .play-fab,
+  .eq-bar,
+  .animate-fade-in,
+  .animate-pop-in,
+  .animate-slide-up {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,21 @@
+# Standard PyPI dependencies required by BhariyaMusic
+flask>=3.0.0
+flask-cors>=4.0.0
+gevent>=24.2.1
+jinja2>=3.1.4
+requests>=2.32.0
+yt-dlp>=2024.8.0
+spotipy>=2.24.0
+mysql-connector-python>=9.0.0
+python-dotenv>=1.0.1
+cryptography>=42.0.0
+
+# NOTE: Upstream BhariyaMusic also imports 5 non-standard author packages
+# that were NOT included inside BhariyaMusic-master.zip:
+#   - customisedLogs
+#   - pooledMySQL
+#   - randomisedString
+#   - rateLimitedQueues
+#   - autoReRun
+# Obtain them from the BhariyaMusic author's repositories or replace them
+# with standard logging, mysql.connector.pooling, secrets/string, and threading.
